@@ -66,11 +66,14 @@ function getMetadata<T extends keyof KeyboardCommandHandler>(
     .metadata;
 }
 
-// Prevent infinite recursion by limiting the number of times we visit a state
-// to 3. Note that this is a pretty arbitrary number, and in theory we could
-// need to visit the same state more than 3 times. However, in practice, we
-// don't expect to need to visit the same state more than 3 times.
-const MAX_VISITS = 3;
+// Prevent infinite recursion by stopping once a state has been visited more
+// than MAX_VISITS times. Note that this is a pretty arbitrary number, and in
+// theory we could need to visit the same state more times. However, in
+// practice, we don't expect to need more than this. It was raised from 3 to 4
+// when the ordinal modifier was added: with the extra rule, the digit offset
+// candidate at the start of input is dropped at 3 visits. See the `after \`\``
+// case in getAcceptableTokenTypes.test.ts.
+const MAX_VISITS = 4;
 
 /** Indicates that the given token hasn't been typed yet */
 export const MISSING = Symbol("missing");

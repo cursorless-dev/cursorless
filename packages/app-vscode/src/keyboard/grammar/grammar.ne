@@ -3,7 +3,7 @@
 import { capture, UNUSED as _, argPositions } from "@cursorless/lib-engine"
 import { command } from "../command"
 import { keyboardLexer } from "../keyboardLexer";
-import { RelativeScopeModifier } from "@cursorless/lib-common";
+import { OrdinalScopeModifier, RelativeScopeModifier } from "@cursorless/lib-common";
 
 const { $0, $1, $2 } = argPositions;
 %}
@@ -73,6 +73,22 @@ modifier -> offset:? %nextPrev number:? scopeType {%
     type: "relativeScope",
     offset: offset?.number ?? 1,
     direction: offset?.direction ?? "forward",
+    length: length ?? 1,
+    scopeType,
+  })
+%}
+
+# "[first] ordinal [two] funks"
+# "[third] last [two] funks"
+# Same token layout as nextPrev, but refers to scopes by absolute index in the
+# iteration scope: "third funk" is start 2, "third last funk" is start -3
+modifier -> offset:? %ordinal number:? scopeType {%
+  ([offset, _, length, scopeType]): OrdinalScopeModifier => ({
+    type: "ordinalScope",
+    start:
+      offset?.direction === "backward"
+        ? -(offset?.number ?? 1)
+        : (offset?.number ?? 1) - 1,
     length: length ?? 1,
     scopeType,
   })
