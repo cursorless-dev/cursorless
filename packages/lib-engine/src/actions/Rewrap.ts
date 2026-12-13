@@ -12,6 +12,18 @@ import {
 } from "../util/targetUtils";
 import type { ActionReturnValue } from "./actions.types";
 
+/**
+ * Returns the new opening delimiter text. If the existing opening delimiter is
+ * a quote with a string prefix (eg Python's `f'`, `r"`, `b'`), and the new
+ * delimiter is a quote, we keep the prefix so that eg `f'air'` becomes
+ * `f"air"` rather than losing the prefix.
+ */
+export function getOpeningText(existingText: string, newText: string): string {
+  const prefix = /^[a-zA-Z]+(?=["'])/u.exec(existingText)?.[0] ?? "";
+  const newIsQuote = /^["'`]$/u.test(newText);
+  return newIsQuote ? prefix + newText : newText;
+}
+
 export class Rewrap {
   getFinalStages = () => [
     getContainingSurroundingPairIfNoBoundaryStage(this.modifierStageFactory),
@@ -52,7 +64,7 @@ export class Rewrap {
         const edits = boundaryTargets.map((target, i) => ({
           editor,
           range: target.contentRange,
-          text: i % 2 === 0 ? left : right,
+          text: i % 2 === 0 ? getOpeningText(target.contentText, left) : right,
         }));
 
         const {
