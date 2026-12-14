@@ -43,7 +43,8 @@ class VSCodeInsidersSettingsPathTest(unittest.TestCase):
             insiders_settings.write_text("{}")
 
             with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(config_home)}):
-                path = vscode_settings.LinuxUserActions.vscode_settings_path()
+                # Talon action methods omit `self`, which pyright can't bind when called on the class
+                path = vscode_settings.LinuxUserActions.vscode_settings_path()  # pyright: ignore [reportAttributeAccessIssue]
 
             self.assertEqual(path, insiders_settings)
 
