@@ -45,8 +45,30 @@ const testCases: TestCase[] = [
       arg: {
         modifier: {
           type: "ordinalScope",
-          start: -2,
+          start: -4,
           length: 3,
+          scopeType: {
+            type: "namedFunction",
+          },
+        },
+        mode: "replace",
+      },
+      type: "modifyTarget",
+    },
+  },
+  {
+    tokens: [
+      { type: "direction", value: "backward" },
+      { type: "ordinal", value: "ordinal" },
+      { type: "digit", value: 2 },
+      { type: "simpleScopeTypeType", value: "namedFunction" },
+    ],
+    expected: {
+      arg: {
+        modifier: {
+          type: "ordinalScope",
+          start: -2,
+          length: 2,
           scopeType: {
             type: "namedFunction",
           },

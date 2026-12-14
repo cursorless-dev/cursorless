@@ -83,15 +83,21 @@ modifier -> offset:? %nextPrev number:? scopeType {%
 # Same token layout as nextPrev, but refers to scopes by absolute index in the
 # iteration scope: "third funk" is start 2, "third last funk" is start -3
 modifier -> offset:? %ordinal number:? scopeType {%
-  ([offset, _, length, scopeType]): OrdinalScopeModifier => ({
-    type: "ordinalScope",
-    start:
-      offset?.direction === "backward"
-        ? -(offset?.number ?? 1)
-        : (offset?.number ?? 1) - 1,
-    length: length ?? 1,
-    scopeType,
-  })
+  ([offset, _, length, scopeType]): OrdinalScopeModifier => {
+    const number = offset?.number ?? 1;
+    const rangeLength = length ?? 1;
+    return {
+      type: "ordinalScope",
+      // Ranges always extend forward from start, so for a backward ordinal
+      // the start must account for the requested length: "last two" is -2
+      start:
+        offset?.direction === "backward"
+          ? -(number + rangeLength - 1)
+          : number - 1,
+      length: rangeLength,
+      scopeType,
+    };
+  }
 %}
 
 # "three funks [backward]"

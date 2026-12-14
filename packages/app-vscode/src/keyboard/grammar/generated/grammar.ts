@@ -108,15 +108,21 @@ const grammar: Grammar = {
     {"name": "modifier$ebnf$4", "symbols": ["number"], "postprocess": id},
     {"name": "modifier$ebnf$4", "symbols": [], "postprocess": () => null},
     {"name": "modifier", "symbols": ["modifier$ebnf$3", (keyboardLexer.has("ordinal") ? {type: "ordinal"} : ordinal), "modifier$ebnf$4", "scopeType"], "postprocess": 
-        ([offset, _, length, scopeType]): OrdinalScopeModifier => ({
-          type: "ordinalScope",
-          start:
-            offset?.direction === "backward"
-              ? -(offset?.number ?? 1)
-              : (offset?.number ?? 1) - 1,
-          length: length ?? 1,
-          scopeType,
-        })
+        ([offset, _, length, scopeType]): OrdinalScopeModifier => {
+          const number = offset?.number ?? 1;
+          const rangeLength = length ?? 1;
+          return {
+            type: "ordinalScope",
+            // Ranges always extend forward from start, so for a backward ordinal
+            // the start must account for the requested length: "last two" is -2
+            start:
+              offset?.direction === "backward"
+                ? -(number + rangeLength - 1)
+                : number - 1,
+            length: rangeLength,
+            scopeType,
+          };
+        }
         },
     {"name": "modifier", "symbols": ["offset", "scopeType"], "postprocess": 
         ([offset, scopeType]): RelativeScopeModifier => ({
