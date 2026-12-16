@@ -9,6 +9,14 @@ export interface PairedDelimiterLanguageOverride {
     IndividualDelimiterText,
   ];
   isSingleLine?: boolean;
+
+  /**
+   * String prefixes that may appear immediately before the opening quote in
+   * this language, without the quote itself (eg Python's `f`, `rb`). Matched
+   * case-insensitively. When repacking a quote that has one of these prefixes,
+   * the prefix is preserved.
+   */
+  stringPrefixes?: readonly string[];
 }
 
 export interface PairedDelimiterReference extends SpokenFormReference {
@@ -67,6 +75,9 @@ export const pairedDelimiterReferences = {
         ],
         isSingleLine: false,
       },
+      python: {
+        stringPrefixes: ["b", "f", "r", "u", "rb", "br", "fr", "rf"],
+      },
     },
   },
   singleQuotes: {
@@ -80,6 +91,9 @@ export const pairedDelimiterReferences = {
       nix: {
         matchingDelimiters: ["''", "''"],
         isSingleLine: false,
+      },
+      python: {
+        stringPrefixes: ["b", "f", "r", "u", "rb", "br", "fr", "rf"],
       },
     },
   },

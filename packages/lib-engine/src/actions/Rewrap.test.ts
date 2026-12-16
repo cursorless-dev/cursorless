@@ -11,26 +11,39 @@ import type { Target } from "../typings/target.types";
 import { Rewrap, getOpeningText } from "./Rewrap";
 
 suite("Rewrap getOpeningText", () => {
-  test("keeps string prefix when rewrapping with a quote", () => {
-    assert.equal(getOpeningText("f'", '"'), 'f"');
-    assert.equal(getOpeningText("rb'", '"'), 'rb"');
+  test("keeps string prefix when rewrapping with a quote in Python", () => {
+    assert.equal(getOpeningText("f'", '"', "python"), 'f"');
+    assert.equal(getOpeningText("rb'", '"', "python"), 'rb"');
+    assert.equal(getOpeningText("F'", '"', "python"), 'F"');
+  });
+
+  test("does not keep a prefix that Python does not define", () => {
+    assert.equal(getOpeningText("x'", '"', "python"), '"');
+  });
+
+  test("does not keep prefix in languages without string prefixes", () => {
+    assert.equal(getOpeningText("f'", '"', "javascript"), '"');
   });
 
   test("does not add prefix to unprefixed delimiters", () => {
-    assert.equal(getOpeningText('"', "{"), "{");
-    assert.equal(getOpeningText("(", "["), "[");
-    assert.equal(getOpeningText("'", '"'), '"');
+    assert.equal(getOpeningText('"', "{", "python"), "{");
+    assert.equal(getOpeningText("(", "[", "python"), "[");
+    assert.equal(getOpeningText("'", '"', "python"), '"');
   });
 
   test("does not keep prefix when the new delimiter is not a quote", () => {
-    assert.equal(getOpeningText("f'", "{"), "{");
+    assert.equal(getOpeningText("f'", "{", "python"), "{");
   });
 });
 
 suite("Rewrap.run", () => {
   test("repacks f-string with a double quote and keeps the prefix", async () => {
     const ide = new TestIDE();
-    const editor = new InMemoryTextEditor({ ide, content: "f'air'" });
+    const editor = new InMemoryTextEditor({
+      ide,
+      content: "f'air'",
+      languageId: "python",
+    });
     const rangeUpdater = new RangeUpdater(ide);
     const rewrap = new Rewrap(
       ide,
