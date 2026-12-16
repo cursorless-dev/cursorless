@@ -12,6 +12,7 @@ declare var simpleModifier: any;
 declare var headTail: any;
 declare var every: any;
 declare var nextPrev: any;
+declare var ordinal: any;
 declare var simpleScopeTypeType: any;
 declare var simpleSpecialMark: any;
 declare var color: any;
@@ -23,7 +24,7 @@ declare var digit: any;
 import { capture, UNUSED as _, argPositions } from "@cursorless/lib-engine"
 import { command } from "../command"
 import { keyboardLexer } from "../keyboardLexer";
-import { RelativeScopeModifier } from "@cursorless/lib-common";
+import { OrdinalScopeModifier, RelativeScopeModifier } from "@cursorless/lib-common";
 
 const { $0, $1, $2 } = argPositions;
 
@@ -101,6 +102,27 @@ const grammar: Grammar = {
           length: length ?? 1,
           scopeType,
         })
+        },
+    {"name": "modifier$ebnf$3", "symbols": ["offset"], "postprocess": id},
+    {"name": "modifier$ebnf$3", "symbols": [], "postprocess": () => null},
+    {"name": "modifier$ebnf$4", "symbols": ["number"], "postprocess": id},
+    {"name": "modifier$ebnf$4", "symbols": [], "postprocess": () => null},
+    {"name": "modifier", "symbols": ["modifier$ebnf$3", (keyboardLexer.has("ordinal") ? {type: "ordinal"} : ordinal), "modifier$ebnf$4", "scopeType"], "postprocess": 
+        ([offset, _, length, scopeType]): OrdinalScopeModifier => {
+          const number = offset?.number ?? 1;
+          const rangeLength = length ?? 1;
+          return {
+            type: "ordinalScope",
+            // Ranges always extend forward from start, so for a backward ordinal
+            // the start must account for the requested length: "last two" is -2
+            start:
+              offset?.direction === "backward"
+                ? -(number + rangeLength - 1)
+                : number - 1,
+            length: rangeLength,
+            scopeType,
+          };
+        }
         },
     {"name": "modifier", "symbols": ["offset", "scopeType"], "postprocess": 
         ([offset, scopeType]): RelativeScopeModifier => ({
