@@ -45,6 +45,11 @@ fi
 
 curl -o $QUICKJS_FILE $QUICKJS_URL
 
-unzip -o $QUICKJS_FILE
+if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+    unzip -o "$QUICKJS_FILE"
+else
+    # Windows tar supports ZIP archives. Git Bash ships GNU tar.
+    "$SYSTEMROOT/System32/tar.exe" -xf "$QUICKJS_FILE"
+fi
 
 ./qjs -m quickjsTest.mjs

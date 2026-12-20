@@ -26,6 +26,7 @@ export interface SectionTypes {
 }
 type ModifierType =
   | "nextPrev"
+  | "ordinal"
   | "every"
   | "interiorOnly"
   | "excludeInterior"
@@ -75,6 +76,7 @@ export interface TokenTypeValueMap {
 
   // modifier config section
   nextPrev: "nextPrev";
+  ordinal: "ordinal";
   every: "every";
   headTail: "extendThroughStartOf" | "extendThroughEndOf";
   simpleModifier: "interiorOnly" | "excludeInterior";

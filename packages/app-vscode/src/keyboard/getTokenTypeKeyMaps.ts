@@ -72,6 +72,7 @@ export function getTokenTypeKeyMaps(
     // modifier config section
     every: config.getTokenKeyMap("every", "modifier", only("every")),
     nextPrev: config.getTokenKeyMap("nextPrev", "modifier", only("nextPrev")),
+    ordinal: config.getTokenKeyMap("ordinal", "modifier", only("ordinal")),
     headTail: config.getTokenKeyMap(
       "headTail",
       "modifier",
