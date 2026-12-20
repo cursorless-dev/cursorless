@@ -251,8 +251,8 @@ const openingDelimiterPatternDefinition: Record<
   OpeningDelimiterPatterns
 > = {
   python: {
-    newTest: /^["'`]$/u,
-    existingExtract: /^([bfrtu]|rb|br|fr|rf|tr|rt)["']$/iu,
+    newTest: /^(?:["']|"""|''')$/u,
+    existingExtract: /^([bfrtu]|rb|br|fr|rf|tr|rt)["']/iu,
   },
 };
 

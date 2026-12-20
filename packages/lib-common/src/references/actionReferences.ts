@@ -740,7 +740,7 @@ export const actionReferences = {
     csv_id: "rewrap",
     defaultSpokenForm: "repack",
     group: { id: "wrap", index: 1 },
-    description: PAIRED_DELIMITER_DESCRIPTION,
+    description: `${PAIRED_DELIMITER_DESCRIPTION} In some languages prefixes are preserved when rewrapping.`,
     syntaxes: [
       {
         pattern: `${VAR_PAIR} ${VAR_SPOKEN_FORM} ${VAR_TARGET}`,

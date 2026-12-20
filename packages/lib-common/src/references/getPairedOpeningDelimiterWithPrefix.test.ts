@@ -26,6 +26,21 @@ suite("getPairedOpeningDelimiterWithPrefix", () => {
     }
   });
 
+  test("keeps Python string prefixes when rewrapping between single and triple quotes", () => {
+    assert.equal(
+      getPairedOpeningDelimiterWithPrefix("python", 'f"""', "'"),
+      "f'",
+    );
+    assert.equal(
+      getPairedOpeningDelimiterWithPrefix("python", 'rf"', "'''"),
+      "rf'''",
+    );
+    assert.equal(
+      getPairedOpeningDelimiterWithPrefix("python", "b'''", '"""'),
+      'b"""',
+    );
+  });
+
   test("does not keep a prefix that Python does not define", () => {
     assert.equal(getPairedOpeningDelimiterWithPrefix("python", "x'", '"'), '"');
   });
@@ -45,5 +60,9 @@ suite("getPairedOpeningDelimiterWithPrefix", () => {
 
   test("does not keep prefix when the new delimiter is not a quote", () => {
     assert.equal(getPairedOpeningDelimiterWithPrefix("python", "f'", "{"), "{");
+  });
+
+  test("does not keep Python string prefixes when rewrapping with backticks", () => {
+    assert.equal(getPairedOpeningDelimiterWithPrefix("python", "f'", "`"), "`");
   });
 });
