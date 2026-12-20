@@ -13,6 +13,72 @@ interface TestCase {
 
 const testCases: TestCase[] = [
   {
+    tokens: [
+      { type: "digit", value: 3 },
+      { type: "ordinal", value: "ordinal" },
+      { type: "simpleScopeTypeType", value: "namedFunction" },
+    ],
+    expected: {
+      arg: {
+        modifier: {
+          type: "ordinalScope",
+          start: 2,
+          length: 1,
+          scopeType: {
+            type: "namedFunction",
+          },
+        },
+        mode: "replace",
+      },
+      type: "modifyTarget",
+    },
+  },
+  {
+    tokens: [
+      { type: "digit", value: 2 },
+      { type: "direction", value: "backward" },
+      { type: "ordinal", value: "ordinal" },
+      { type: "digit", value: 3 },
+      { type: "simpleScopeTypeType", value: "namedFunction" },
+    ],
+    expected: {
+      arg: {
+        modifier: {
+          type: "ordinalScope",
+          start: -4,
+          length: 3,
+          scopeType: {
+            type: "namedFunction",
+          },
+        },
+        mode: "replace",
+      },
+      type: "modifyTarget",
+    },
+  },
+  {
+    tokens: [
+      { type: "direction", value: "backward" },
+      { type: "ordinal", value: "ordinal" },
+      { type: "digit", value: 2 },
+      { type: "simpleScopeTypeType", value: "namedFunction" },
+    ],
+    expected: {
+      arg: {
+        modifier: {
+          type: "ordinalScope",
+          start: -2,
+          length: 2,
+          scopeType: {
+            type: "namedFunction",
+          },
+        },
+        mode: "replace",
+      },
+      type: "modifyTarget",
+    },
+  },
+  {
     tokens: [{ type: "shape", value: "fox" }],
     expected: {
       arg: {
