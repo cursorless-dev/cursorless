@@ -9,14 +9,6 @@ export interface PairedDelimiterLanguageOverride {
     IndividualDelimiterText,
   ];
   isSingleLine?: boolean;
-
-  /**
-   * String prefixes that may appear immediately before the opening quote in
-   * this language, without the quote itself (eg Python's `f`, `rb`). Matched
-   * case-insensitively. When repacking a quote that has one of these prefixes,
-   * the prefix is preserved.
-   */
-  stringPrefixes?: readonly string[];
 }
 
 export interface PairedDelimiterReference extends SpokenFormReference {
@@ -41,6 +33,14 @@ export interface PairedDelimiterReference extends SpokenFormReference {
 
   /** Language-specific overrides for matching behavior. */
   languageOverrides?: Readonly<Record<string, PairedDelimiterLanguageOverride>>;
+}
+
+interface OpeningDelimiterPatterns {
+  /** Regular expression to test if the new opening delimiter qualifies for prefix preservation. */
+  newTest: RegExp;
+
+  /** Regular expression to extract the prefix from the existing opening delimiter. */
+  existingExtract: RegExp;
 }
 
 export const pairedDelimiterReferences = {
@@ -75,9 +75,6 @@ export const pairedDelimiterReferences = {
         ],
         isSingleLine: false,
       },
-      python: {
-        stringPrefixes: ["b", "f", "r", "u", "rb", "br", "fr", "rf"],
-      },
     },
   },
   singleQuotes: {
@@ -91,9 +88,6 @@ export const pairedDelimiterReferences = {
       nix: {
         matchingDelimiters: ["''", "''"],
         isSingleLine: false,
-      },
-      python: {
-        stringPrefixes: ["b", "f", "r", "u", "rb", "br", "fr", "rf"],
       },
     },
   },
@@ -251,3 +245,55 @@ export const pairedDelimiterReferences = {
     matchingDelimiters: [[], []],
   },
 } satisfies Record<SpeakableSurroundingPairName, PairedDelimiterReference>;
+
+const openingDelimiterPatternDefinition: Record<
+  string,
+  OpeningDelimiterPatterns
+> = {
+  python: {
+    newTest: /^["'`]$/u,
+    existingExtract: /^([bfrtu]|rb|br|fr|rf|tr|rt)["']$/iu,
+  },
+};
+
+/**
+ * Returns the replacement opening delimiter, carrying over the string prefix
+ * when both delimiters match the language's rules for preserving prefixes.
+ * Otherwise, returns the replacement delimiter as given.
+ *
+ * @param languageId The language ID of the document containing the delimiter.
+ * @param existingOpeningDelimiter The original opening delimiter, including any prefix.
+ * @param newOpeningDelimiter The replacement opening delimiter before prefix preservation.
+ *
+ * @example
+ * Changing a Python f-string from single to double quotes preserves the `f`.
+ * ```ts
+ * getPairedOpeningDelimiterWithPrefix("python", "f'", '"'); // Returns `f"`
+ * ```
+ */
+export function getPairedOpeningDelimiterWithPrefix(
+  languageId: string,
+  existingOpeningDelimiter: string,
+  newOpeningDelimiter: string,
+): string {
+  const patterns = openingDelimiterPatternDefinition[languageId];
+
+  // If there are no patterns defined for this language, just return the new opening delimiter.
+  if (patterns == null) {
+    return newOpeningDelimiter;
+  }
+
+  // The new opening delimiter do not qualify for preserving prefixes.
+  if (!patterns.newTest.test(newOpeningDelimiter)) {
+    return newOpeningDelimiter;
+  }
+
+  const prefix = patterns.existingExtract.exec(existingOpeningDelimiter)?.[1];
+
+  // No prefix available for existing text, so we can't preserve it
+  if (prefix == null) {
+    return newOpeningDelimiter;
+  }
+
+  return prefix + newOpeningDelimiter;
+}

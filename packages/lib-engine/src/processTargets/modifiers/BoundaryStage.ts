@@ -21,7 +21,7 @@ export class ExcludeInteriorStage implements ModifierStage {
   run(target: Target, options: ModifierStateOptions): Target[] {
     return this.containingSurroundingPairIfNoBoundaryStage
       .run(target, options)
-      .flatMap((target) => target.getBoundary()!);
+      .flatMap((target) => target.getBoundary() ?? []);
   }
 }
 
