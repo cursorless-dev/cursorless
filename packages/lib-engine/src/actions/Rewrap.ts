@@ -1,5 +1,8 @@
 import type { IDE } from "@cursorless/lib-common";
-import { FlashStyle } from "@cursorless/lib-common";
+import {
+  FlashStyle,
+  getPairedOpeningDelimiterWithPrefix,
+} from "@cursorless/lib-common";
 import type { RangeUpdater } from "../core/updateSelections/RangeUpdater";
 import { performEditsAndUpdateSelections } from "../core/updateSelections/updateSelections";
 import { getContainingSurroundingPairIfNoBoundaryStage } from "../processTargets/modifiers/BoundaryStage";
@@ -52,7 +55,14 @@ export class Rewrap {
         const edits = boundaryTargets.map((target, i) => ({
           editor,
           range: target.contentRange,
-          text: i % 2 === 0 ? left : right,
+          text:
+            i % 2 === 0
+              ? getPairedOpeningDelimiterWithPrefix(
+                  editor.document.languageId,
+                  target.contentText,
+                  left,
+                )
+              : right,
         }));
 
         const {
