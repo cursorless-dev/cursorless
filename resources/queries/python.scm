@@ -465,6 +465,13 @@
   ) @argumentOrParameter @_.domain
 )
 
+;;!! except Exception:
+;;!         ^^^^^^^^^
+(except_clause
+  (expression) @type
+  (#not-type? @type as_pattern)
+)
+
 ;;!! finally: pass
 ;;!  ^^^^^^^^^^^^^
 (finally_clause
