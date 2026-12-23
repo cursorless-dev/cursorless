@@ -465,11 +465,18 @@
   ) @argumentOrParameter @_.domain
 )
 
-;;!! except Exception:
-;;!         ^^^^^^^^^
+;;!! except KeyError, TypeError: pass
+;;!         ^^^^^^^^^^^^^^^^^^^
+;;!! except (KeyError, TypeError): pass
+;;!         ^^^^^^^^^^^^^^^^^^^^^
 (except_clause
-  (expression) @type
-  (#not-type? @type as_pattern)
+  "except"
+  .
+  (expression) @type.start
+  (expression)? @type.end
+  .
+  ":"
+  (#not-type? @type.start as_pattern)
 )
 
 ;;!! finally: pass
