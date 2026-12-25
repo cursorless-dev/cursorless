@@ -4,22 +4,42 @@ import { isCaptureAllowed } from "./captureNames";
 
 // Consume strings and comments without capturing their contents.
 // Capture starts with `@` and is followed by words and/or dots.
-const capturePattern = /"(?:\\[\s\S]|[^"\\])*"|;[^\r\n]*|@([\w.]*)/gu;
+// Whitespace, quantifiers and comments may separate captures of the same node.
+const tokenPattern =
+  /"(?:\\[\s\S]|[^"\\])*"|(;[^\r\n]*|[\s?*+]+)|@([\w.]*)|[^"@;\s?*+]+/gu;
+
+// Tree-sitter silently drops any further captures on the same node
+const maxCapturesPerNode = 3;
 
 export function validateQueryCaptures(
   ide: IDE,
   file: string,
   rawQuery: string,
 ): void {
-  const matches = rawQuery.matchAll(capturePattern);
+  const matches = rawQuery.matchAll(tokenPattern);
 
   const errors: string[] = [];
 
+  let capturesOnNode = 0;
+
   for (const match of matches) {
-    const captureName = match[1];
+    const [, separator, captureName] = match;
+
+    if (separator != null) {
+      continue;
+    }
 
     if (captureName == null) {
+      capturesOnNode = 0;
       continue;
+    }
+
+    const lineNumber = match.input.slice(0, match.index).split("\n").length;
+
+    if (++capturesOnNode === maxCapturesPerNode + 1) {
+      errors.push(
+        `${file}(${lineNumber}) more than ${maxCapturesPerNode} captures on the same node.`,
+      );
     }
 
     if (
@@ -32,7 +52,6 @@ export function validateQueryCaptures(
     }
 
     if (!isCaptureAllowed(captureName)) {
-      const lineNumber = match.input.slice(0, match.index).split("\n").length;
       errors.push(`${file}(${lineNumber}) invalid capture '@${captureName}'.`);
     }
   }
