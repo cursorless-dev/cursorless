@@ -43,6 +43,31 @@ suite("performEditsAndUpdateSelections", () => {
     assert.equal(updated[0].active.line, 0);
     assert.equal(updated[0].active.character, 3);
   });
+
+  for (const eol of ["\n", "\r\n"]) {
+    test(`handles identical insert and replace edits at the cursor, eol ${JSON.stringify(eol)}`, async () => {
+      const ide = new TestIDE();
+      const editor = new InMemoryTextEditor({
+        ide,
+        content: `a${eol}${eol}b`,
+      });
+      const range = new Range(1, 0, 1, 0);
+
+      const { updated } = await performEditsAndUpdateSelections({
+        rangeUpdater: new RangeUpdater(ide),
+        editor,
+        edits: [
+          { range, text: "\n", isReplace: false },
+          { range, text: "\n", isReplace: true },
+        ],
+        preserveCursorSelections: true,
+        selections: { updated: [new Selection(1, 0, 1, 0)] },
+      });
+
+      assert.equal(editor.document.getText(), `a${eol.repeat(4)}b`);
+      assert.deepEqual(updated, [new Selection(2, 0, 2, 0)]);
+    });
+  }
 });
 
 class TestIDE extends FakeIDE {

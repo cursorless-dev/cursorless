@@ -1,6 +1,7 @@
 import type { IDE, InsertionMode } from "@cursorless/lib-common";
 import {
   FlashStyle,
+  Range,
   RangeExpansionBehavior,
   toCharacterRange,
   toLineRange,
@@ -119,8 +120,18 @@ function constructChangeEdit(
   target: Target,
   insertionMode: InsertionMode,
 ): EditWithFlashType {
+  const edit = target
+    .toDestination(insertionMode)
+    .constructChangeEdit("", true);
+
   return {
-    ...target.toDestination(insertionMode).constructChangeEdit("", true),
+    ...edit,
+    // On an empty line both edits are at the same position, so the updated edit
+    // range contains both of the new lines. The one we added after is the last.
+    updateRange:
+      insertionMode === "after"
+        ? ({ end }) => Range.fromPosition(end)
+        : edit.updateRange,
     isLine: target.textualType === "line",
   };
 }
