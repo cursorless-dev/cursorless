@@ -1,0 +1,48 @@
+languageId: plaintext
+command:
+  version: 7
+  spokenForm: float line and file
+  action:
+    name: insertEmptyLineAfter
+    target:
+      type: list
+      elements:
+        - type: primitive
+          modifiers:
+            - type: containingScope
+              scopeType: {type: line}
+        - type: primitive
+          modifiers:
+            - type: containingScope
+              scopeType: {type: document}
+  usePrePhraseSnapshot: false
+initialState:
+  documentContents: "one\ntwo"
+  selections:
+    - anchor: {line: 1, character: 0}
+      active: {line: 1, character: 0}
+  marks: {}
+finalState:
+  documentContents: "one\ntwo\n\n\n"
+  selections:
+    - anchor: {line: 1, character: 0}
+      active: {line: 1, character: 0}
+  thatMark:
+    - type: UntypedTarget
+      contentRange:
+        start: {line: 1, character: 0}
+        end: {line: 1, character: 3}
+      isReversed: false
+      hasExplicitRange: true
+    - type: UntypedTarget
+      contentRange:
+        start: {line: 0, character: 0}
+        end: {line: 1, character: 3}
+      isReversed: false
+      hasExplicitRange: true
+ide:
+  flashes:
+    - style: justAdded
+      range: {type: line, start: 2, end: 2}
+    - style: justAdded
+      range: {type: line, start: 3, end: 3}
