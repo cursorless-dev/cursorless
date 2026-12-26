@@ -620,6 +620,11 @@ export const actionReferences = {
         command: `${VAR_SPOKEN_FORM} ${TOKEN} ${TARGET}`,
         description: `Inserts spaces around the ${TARGET_DESC}.`,
       },
+      {
+        command: `${VAR_SPOKEN_FORM} ${CURRENT_SELECTION}`,
+        description:
+          "On an empty line, inserts one empty line above and one below. The cursor stays on the original line between them.",
+      },
     ],
   },
 

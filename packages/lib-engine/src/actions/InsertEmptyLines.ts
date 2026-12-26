@@ -1,6 +1,8 @@
 import type { IDE, InsertionMode } from "@cursorless/lib-common";
 import {
   FlashStyle,
+  groupBy,
+  Range,
   RangeExpansionBehavior,
   toCharacterRange,
   toLineRange,
@@ -96,10 +98,27 @@ abstract class InsertEmptyLines implements SimpleAction {
 
 export class InsertEmptyLinesAround extends InsertEmptyLines {
   protected getEdits(targets: Target[]) {
-    return targets.flatMap((target) => [
+    const editPairs = targets.map((target) => [
       constructChangeEdit(target, "before"),
       constructChangeEdit(target, "after"),
     ]);
+    const edits = editPairs.flat();
+    const editsByRange = groupBy(edits, ({ range }) => range.concise());
+
+    for (const [before, after] of editPairs) {
+      if (
+        after.isLine &&
+        before.range.isRangeEqual(after.range) &&
+        editsByRange.get(after.range.concise())?.length === 2
+      ) {
+        // The updated range contains both insertions, so the line added after
+        // the target is at its end. On an empty last line, "puff line and file"
+        // can add a third edit at the same position.
+        after.updateRange = ({ end }) => Range.fromPosition(end);
+      }
+    }
+
+    return edits;
   }
 }
 

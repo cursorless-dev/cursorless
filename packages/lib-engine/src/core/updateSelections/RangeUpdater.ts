@@ -68,8 +68,9 @@ export class RangeUpdater {
    * insertions that will not shift an empty selection to the right. Call this
    * function before applying your edits to the document
    *
-   * Note that if you make two edits at the same location with the same text,
-   * it is not possible to mark only one of them as replace edit.
+   * Each registered edit is matched to at most one change per document change
+   * event, so if you make two edits at the same location with the same text, you
+   * can mark only one of them as a replace edit.
    *
    * It is ok to add to this list after registering it; any items in the list
    * at the time of a document change will be treated as replace edits.  Please
@@ -117,13 +118,14 @@ export class RangeUpdater {
   private listenForDocumentChanges() {
     this.disposables.push(
       this.ide.onDidChangeTextDocument((event: TextDocumentChangeEvent) => {
-        const documentReplaceEditLists =
-          this.replaceEditLists.get(event.document.uri.toString()) ?? [];
+        const unmatchedReplaceEdits = (
+          this.replaceEditLists.get(event.document.uri.toString()) ?? []
+        ).flat();
 
         const extendedEvent: ExtendedTextDocumentChangeEvent = {
           ...event,
           contentChanges: event.contentChanges.map((change) =>
-            isReplace(documentReplaceEditLists, change)
+            takeReplaceEdit(unmatchedReplaceEdits, change)
               ? {
                   ...change,
                   isReplace: true,
@@ -153,20 +155,24 @@ export class RangeUpdater {
   }
 }
 
-function isReplace(
-  documentReplaceEditLists: Edit[][],
+/**
+ * Removes the first replace edit that matches the change, so that it can't also
+ * match another change with the same range and text.
+ * @returns Whether a matching replace edit was found
+ */
+function takeReplaceEdit(
+  replaceEdits: Edit[],
   change: TextDocumentContentChangeEvent,
-) {
-  for (const replaceEditLists of documentReplaceEditLists) {
-    for (const replaceEdit of replaceEditLists) {
-      if (
-        replaceEdit.range.isRangeEqual(change.range) &&
-        replaceEdit.text === change.text
-      ) {
-        return true;
-      }
-    }
+): boolean {
+  const index = replaceEdits.findIndex(
+    ({ range, text }) =>
+      range.isRangeEqual(change.range) && text === change.text,
+  );
+
+  if (index === -1) {
+    return false;
   }
 
-  return false;
+  replaceEdits.splice(index, 1);
+  return true;
 }
