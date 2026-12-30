@@ -94,7 +94,7 @@ const testCases: { name: string; isOk: boolean; content: string }[] = [
   {
     name: "Scope captures",
     isOk: true,
-    content: "(if_statement) @statement @ifStatement @comment @interior",
+    content: "(if_statement) @statement @ifStatement @comment",
   },
   {
     name: "Relationships",
@@ -217,6 +217,33 @@ const testCases: { name: string; isOk: boolean; content: string }[] = [
     name: "Leading start",
     isOk: false,
     content: "(if_statement) @statement.leading.start",
+  },
+  {
+    name: "Three captures on one node",
+    isOk: true,
+    content: "(if_statement) @statement @ifStatement @comment",
+  },
+  {
+    name: "Four captures on one node",
+    isOk: false,
+    content: "(if_statement) @statement @ifStatement @comment @interior",
+  },
+  {
+    name: "Four captures separated by comment and quantifier",
+    isOk: false,
+    content:
+      "(if_statement)? @statement @ifStatement ; comment\n  @comment @interior",
+  },
+  {
+    name: "Four captures on a string node",
+    isOk: false,
+    content: '"if" @statement @ifStatement @comment @interior',
+  },
+  {
+    name: "Captures on parent and child node",
+    isOk: true,
+    content:
+      "(if_statement (comment) @comment @_a @_b) @statement @ifStatement @interior",
   },
 ];
 
